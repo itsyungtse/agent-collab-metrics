@@ -65,6 +65,9 @@ Run `/agent-collab-metrics <command>`, or ask Claude in your own words.
 | `classify [--latest N]` | Label past replies again from scratch |
 | `benchmark [sample size]` | Time the decision model on a sample of past replies (200 by default) |
 | `interval [replies]` | Show or change how many new labels trigger the rules reminder (500 by default) |
+| `prompt` | Print your learned rules as a prompt to paste into ChatGPT, Cursor or any tool that doesn't read `CLAUDE.md` |
+| `stop` | Pause labeling: the Stop hook stays installed but does nothing, and a running `classify` ends |
+| `resume` | Start labeling again after `stop` |
 
 With no command, the skill runs `setup` the first time and lists these commands after that.
 
@@ -81,9 +84,10 @@ Everything agent-collab-metrics writes:
 |---|---|
 | `~/.claude/settings.json` | One Stop hook |
 | `~/.claude/CLAUDE.md` | The `agent-collab-metrics` rules block |
-| `~/.agent-collab-metrics/config.json` | The decision model you picked, and the rules reminder interval if you changed it |
+| `~/.agent-collab-metrics/config.json` | The decision model you picked, the rules reminder interval if you changed it, and whether labeling is paused |
 | `~/.agent-collab-metrics/reactions.jsonl` | One label per message |
 | `~/.agent-collab-metrics/state.json` | When rules were applied |
+| `~/.agent-collab-metrics/classify.pid` | The process id of a running `classify`, removed when it ends |
 
 ## Update and uninstall
 
@@ -125,6 +129,9 @@ npm run report -- --confidence 0.6 --quote-characters 500
 npm run trend                       # weekly correction and confusion rates
 npm run benchmark                   # label a 200-message sample and time it
 npm run interval -- 100             # suggest rules every 100 labels; omit the number to print it
+npm run prompt                      # print the learned rules as a prompt to copy
+npm run stop                        # pause the Stop hook and end a running classify
+npm run resume                      # start labeling again
 npm test
 npm run typecheck
 ```

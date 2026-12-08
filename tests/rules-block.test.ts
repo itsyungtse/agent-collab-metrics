@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replaceRulesBlock } from "../src/rules-block.ts";
+import { readRulesBlock, replaceRulesBlock, rulesPrompt } from "../src/rules-block.ts";
 
 const START = "<!-- agent-collab-metrics:start -->";
 const END = "<!-- agent-collab-metrics:end -->";
@@ -24,4 +24,20 @@ test("applying twice keeps a single block", () => {
   assert.equal(twice.split(START).length - 1, 1);
   assert.match(twice, /- second/);
   assert.doesNotMatch(twice, /- first/);
+});
+
+test("rules block is read back without its markers", () => {
+  const instructions = replaceRulesBlock("# Mine\n", "## Lessons\n\n- rule one\n- rule two");
+  assert.equal(readRulesBlock(instructions), "## Lessons\n\n- rule one\n- rule two");
+});
+
+test("instructions without a rules block have no rules", () => {
+  assert.equal(readRulesBlock("# Mine\n"), null);
+});
+
+test("the prompt drops the CLAUDE.md heading and keeps the rules", () => {
+  const prompt = rulesPrompt("## Lessons from past conversations\n\n- rule one\n- rule two");
+  assert.doesNotMatch(prompt, /Lessons from past conversations/);
+  assert.match(prompt, /^Follow these rules/);
+  assert.ok(prompt.endsWith("\n\n- rule one\n- rule two"));
 });

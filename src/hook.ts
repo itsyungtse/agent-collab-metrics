@@ -3,6 +3,7 @@ import { readEvents } from "./claude-code.ts";
 import {
   REACTIONS_FILE,
   readModelName,
+  readPaused,
   readReactionRecords,
   readRulesAppliedAt,
   readRulesReminderInterval,
@@ -16,6 +17,8 @@ import {
 } from "./reaction-classifier.ts";
 
 const { transcript_path: transcriptPath } = JSON.parse(readFileSync(0, "utf-8"));
+// Paused with stop.ts: classify nothing and remind nothing until resume.ts.
+if (readPaused()) process.exit(0);
 const records = readReactionRecords();
 const promptsToClassify = unclassifiedPrompts(collectPromptsAfterReplies(readEvents(transcriptPath)), records);
 const modelName = readModelName();

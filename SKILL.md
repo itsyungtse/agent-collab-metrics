@@ -1,9 +1,9 @@
 ---
 name: agent-collab-metrics
-description: Classify how the user reacts to each agent reply (correction, confusion, accept, new request) and whether the message states a lasting preference with a local Ollama decision model, report where collaboration goes wrong, and turn recurring corrections, confusion and stated preferences into rules in ~/.claude/CLAUDE.md. Use when the user wants to set up collaboration metrics, see the collaboration report, check whether the rules reduced problems over time, benchmark or switch the decision model, change how many replies the hook waits for before it suggests a rules update, when the agent-collab-metrics hook says it is time to update rules, or when the user asks to update the rules learned from past conversations.
-argument-hint: "[setup | --model <name> | classify | report | trend | benchmark | interval | rules] [flags]"
+description: Classify how the user reacts to each agent reply (correction, confusion, accept, new request) and whether the message states a lasting preference with a local Ollama decision model, report where collaboration goes wrong, and turn recurring corrections, confusion and stated preferences into rules in ~/.claude/CLAUDE.md. Use when the user wants to set up collaboration metrics, see the collaboration report, check whether the rules reduced problems over time, benchmark or switch the decision model, copy the learned rules as a prompt for another tool, pause or resume classification, change how many replies the hook waits for before it suggests a rules update, when the agent-collab-metrics hook says it is time to update rules, or when the user asks to update the rules learned from past conversations.
+argument-hint: "[setup | --model <name> | classify | report | trend | benchmark | interval | rules | prompt | stop | resume] [flags]"
 metadata:
-  version: "0.0.5"
+  version: "0.0.6"
 ---
 
 # Agent collab metrics
@@ -26,6 +26,9 @@ The first word after `/agent-collab-metrics` picks the command. Pass the remaini
 | `benchmark [sample size]` | Time the decision model on a sample of past replies (200 by default) |
 | `interval [replies]` | Show or change how many new replies trigger the rules reminder (500 by default) |
 | `rules` | Draft rules from the problem sessions and write them into `~/.claude/CLAUDE.md` after the user confirms |
+| `prompt` | Print the learned rules as a prompt to paste into another tool |
+| `stop` | Pause the Stop hook and end a `classify` run that is still going |
+| `resume` | Start classifying replies again after `stop` |
 
 With no command, run `setup` if `~/.agent-collab-metrics/config.json` does not exist; otherwise show this table. Every command except `setup` needs that file, so run `setup` first when it is missing.
 
@@ -84,3 +87,20 @@ Run this when the hook says it is time to update rules, or when the user asks.
 3. Draft 3 to 7 short rules under the heading `## Lessons from past conversations`. Each rule must come from a pattern in the quotes or from a preference the user stated, for example "Explain a technical term in one sentence before using it". Leave out anything you cannot tie to a quote. If the quotes show no clear pattern, say so and stop.
 4. Show the draft, and explain that it replaces the previous rules inside the `agent-collab-metrics` block of `~/.claude/CLAUDE.md`. Wait for the user to confirm or edit it.
 5. Pipe the confirmed rules into `node <skill-dir>/src/apply-rules.ts`, for example with a heredoc. This also restarts the count for the reminder.
+
+## prompt
+
+1. Run `node <skill-dir>/src/prompt.ts`. It prints the rules from the `agent-collab-metrics` block of `~/.claude/CLAUDE.md` as a prompt for tools that don't read that file, such as ChatGPT or Cursor.
+2. Show the output unchanged inside one fenced code block, so the user can copy it in one go. Don't translate or reword it.
+3. If it says there are no rules yet, offer to run `rules`.
+
+## stop
+
+1. Run `node <skill-dir>/src/stop.ts`. It saves `paused` in `~/.agent-collab-metrics/config.json`, so the Stop hook stays in `~/.claude/settings.json` but classifies nothing and sends no reminder. It also ends a `classify` run that is still going.
+2. If it stopped a `classify` run, tell the user that `reactions.jsonl` now holds only the replies labeled before the stop, and that running `classify` again labels them all.
+3. Tell the user to run `resume` to start again.
+
+## resume
+
+1. Run `node <skill-dir>/src/resume.ts`.
+2. Tell the user that the hook labels replies sent while paused only in the session where it next runs. To label the replies from other sessions, run `classify`.

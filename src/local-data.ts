@@ -10,6 +10,7 @@ const DATA_DIRECTORY = join(homedir(), ".agent-collab-metrics");
 export const REACTIONS_FILE = join(DATA_DIRECTORY, "reactions.jsonl");
 const CONFIG_FILE = join(DATA_DIRECTORY, "config.json");
 const STATE_FILE = join(DATA_DIRECTORY, "state.json");
+export const CLASSIFY_PID_FILE = join(DATA_DIRECTORY, "classify.pid");
 const DEFAULT_RULES_REMINDER_INTERVAL = 500;
 
 export function readJsonFile(file: string): Record<string, any> {
@@ -38,6 +39,14 @@ export function readRulesReminderInterval(): number {
 
 export function saveRulesReminderInterval(interval: number): void {
   writeJsonFile(CONFIG_FILE, { ...readJsonFile(CONFIG_FILE), rulesReminderInterval: interval });
+}
+
+export function readPaused(): boolean {
+  return readJsonFile(CONFIG_FILE).paused === true;
+}
+
+export function savePaused(paused: boolean): void {
+  writeJsonFile(CONFIG_FILE, { ...readJsonFile(CONFIG_FILE), paused });
 }
 
 export function readRulesAppliedAt(): Date | null {

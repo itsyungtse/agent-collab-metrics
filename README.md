@@ -44,7 +44,7 @@ You need:
 Then say this in Claude Code:
 
 ```
-Read https://raw.githubusercontent.com/itsyungtse/agent-collab-metrics/main/INSTALL.md and install agent-collab-metrics
+Read https://raw.githubusercontent.com/itsyungtse/agent-collab-metrics/v0.0.6/INSTALL.md and install agent-collab-metrics
 ```
 
 Claude installs the skill and runs setup with you. It asks which Ollama model to use and whether to label your whole history or only the latest 200 replies, then shows you the Stop hook before adding it to `~/.claude/settings.json`. To install by hand, see [INSTALL.md](INSTALL.md).

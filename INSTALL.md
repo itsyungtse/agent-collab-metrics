@@ -3,7 +3,7 @@
 These steps are written for Claude Code. To install, say this in Claude Code:
 
 ```
-Read https://raw.githubusercontent.com/itsyungtse/agent-collab-metrics/main/INSTALL.md and install agent-collab-metrics
+Read https://raw.githubusercontent.com/itsyungtse/agent-collab-metrics/v0.0.6/INSTALL.md and install agent-collab-metrics
 ```
 
 To install by hand, run the command in step 1 yourself, then type `/agent-collab-metrics setup` in Claude Code.
